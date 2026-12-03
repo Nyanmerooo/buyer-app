@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PO flow - spec</title>
+<style>
+  :root { --ink:#1b2939; --line:#cbd5e1; --head:#eef2f7; --accent:#1d4ed8; --tbd:#b45309; }
+  * { box-sizing:border-box; }
+  body { font:14px/1.5 system-ui,Arial,sans-serif; color:var(--ink); max-width:900px; margin:20px auto; padding:0 16px; }
+  h1 { font-size:18px; margin:0 0 12px; }
+  h2 { font-size:14px; margin:20px 0 6px; }
+  .tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); }
+  .tab { display:flex; align-items:center; gap:6px; padding:7px 12px; border:1px solid transparent; border-bottom:none; border-radius:6px 6px 0 0; background:none; color:#64748b; font:inherit; font-size:13px; cursor:pointer; }
+  .tab svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .tab:hover { color:var(--ink); }
+  .tab[aria-selected=true] { color:var(--accent); border-color:var(--line); background:#fff; margin-bottom:-1px; font-weight:600; }
+  .panel { display:none; padding-top:6px; }
+  .panel.on { display:block; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { border:1px solid var(--line); padding:5px 9px; text-align:left; vertical-align:top; }
+  th { background:var(--head); font-weight:600; }
+  td.c, th.c { text-align:center; }
+  code, pre { font-family:Consolas,monospace; font-size:13px; }
+  pre { background:#f1f5f9; padding:10px 12px; margin:0; overflow:auto; }
+  .tbd { color:var(--tbd); font-weight:600; }
+  ul { margin:4px 0; padding-left:20px; }
+  .flow { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .flow span { border:1px solid var(--line); border-radius:4px; padding:4px 8px; background:#fff; }
+  .flow span.opt { border-style:dashed; border-color:var(--tbd); }
+  .flow i { font-style:normal; color:#94a3b8; }
+  .tn { margin:18px 0 4px; font:600 14px Consolas,monospace; color:var(--accent); }
+  .tn small { font:400 13px system-ui,Arial,sans-serif; color:#64748b; margin-left:8px; }
+  table.db td:nth-child(1), table.db td:nth-child(2) { font-family:Consolas,monospace; font-size:13px; white-space:nowrap; }
+  table.db td:nth-child(3) { font-size:13px; color:#475569; }
+  table.db td:nth-child(1) { width:17%; } table.db td:nth-child(2) { width:17%; } table.db td:nth-child(3) { width:22%; }
+  svg.st { width:100%; max-width:780px; display:block; margin:8px 0; }
+  svg.st .bx { fill:#fff; stroke:#94a3b8; stroke-width:1.5; }
+  svg.st .end { fill:#eef2f7; }
+  svg.st .tbdbox { stroke:#b45309; stroke-dasharray:4 3; }
+  svg.st .ln { stroke:#64748b; stroke-width:1.5; fill:none; marker-end:url(#ar); }
+  svg.st .lnd { stroke:#b45309; stroke-dasharray:4 3; }
+  svg.st text { font:13px system-ui,Arial,sans-serif; fill:#1b2939; text-anchor:middle; }
+  svg.st text.lb { font-size:11px; fill:#475569; }
+  svg.st text.nm { font-weight:600; }
+  input.ans { width:100%; min-width:140px; padding:3px 6px; border:1px solid var(--line); border-radius:4px; font:inherit; font-size:13px; }
+  input.ans:focus { outline:2px solid #93c5fd; border-color:var(--accent); }
+  tr.done > td { background:#ecfdf5; }
+  tr.done > td:first-child { border-left:3px solid #047857; }
+</style>
+</head>
+<body>
+
+<h1>PO flow</h1>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" data-tab="flow" aria-selected="true" title="Quy trình">
+    <svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6h4a3 3 0 0 1 3 3v0a3 3 0 0 0 3 3h0M7 18h4a3 3 0 0 0 3-3v0a3 3 0 0 1 3-3"/></svg>Quy trình
+  </button>
+  <button class="tab" role="tab" data-tab="roles" aria-selected="false" title="Phân quyền">
+    <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1"/><rect x="16" y="11" width="6" height="5" rx="1"/><path d="M17.5 11V9.5a1.5 1.5 0 0 1 3 0V11"/></svg>Phân quyền
+  </button>
+  <button class="tab" role="tab" data-tab="db" aria-selected="false" title="Database">
+    <svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>Database
+  </button>
+  <button class="tab" role="tab" data-tab="open" aria-selected="false" title="Open items">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg>Open items
+  </button>
+  <button class="tab" role="tab" data-tab="deploy" aria-selected="false" title="Deploy & tài khoản">
+    <svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5a4.5 4.5 0 0 1 0 9.5z"/><path d="M12 13v5m0-5-2 2m2-2 2 2"/></svg>Deploy
+  </button>
+</div>
+
+<!-- ============ QUY TRINH ============ -->
+<section class="panel on" id="flow" role="tabpanel">
+  <h2>Luồng</h2>
+  <div class="flow">
+    <span>Tạo PO</span><i>→</i>
+    <span class="opt">Duyệt (TBD)</span><i>→</i>
+    <span>Gửi NCC (thủ công, ngoài hệ thống)</span><i>→</i>
+    <span>NCC giao</span><i>→</i>
+    <span>Kho nhận + ghi số liệu</span><i>→</i>
+    <span>Admin xem chênh lệch</span>
+  </div>
+
+  <h2>Sơ đồ trạng thái PO</h2>
+  <svg class="st" viewBox="0 0 780 220" role="img" aria-label="Sơ đồ trạng thái PO">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker></defs>
+
+    <rect class="bx" x="40" y="60" width="130" height="44" rx="6"/><text class="nm" x="105" y="86">Chờ giao</text>
+    <rect class="bx" x="330" y="60" width="130" height="44" rx="6"/><text class="nm" x="395" y="86">Nhận một phần</text>
+    <rect class="bx end" x="620" y="60" width="130" height="44" rx="6"/><text class="nm" x="685" y="86">Hoàn tất</text>
+
+    <path class="ln" d="M170 82H328"/><text class="lb" x="249" y="64">kho nhận,</text><text class="lb" x="249" y="76">còn thiếu</text>
+    <path class="ln" d="M460 82H618"/><text class="lb" x="539" y="64">kho nhận,</text><text class="lb" x="539" y="76">đã đủ</text>
+    <path class="ln" d="M105 60C105 6 685 6 685 58"/><text class="lb" x="395" y="38">kho nhận lần đầu đã đủ ngay</text>
+
+    <rect class="bx end" x="40" y="160" width="130" height="44" rx="6"/><text class="nm" x="105" y="186">Đã hủy</text>
+    <path class="ln" d="M105 104V158"/><text class="lb" x="115" y="136" style="text-anchor:start">hủy (chưa nhận hàng)</text>
+
+    <rect class="bx end tbdbox" x="330" y="160" width="130" height="44" rx="6"/><text class="nm" x="395" y="186">Đóng thiếu</text>
+    <path class="ln lnd" d="M395 104V158"/><text class="lb" x="405" y="136" style="text-anchor:start">admin đóng (TBD)</text>
+  </svg>
+  
+  <h2>Ý nghĩa từng trạng thái</h2>
+  <table>
+    <tr><th>Mã (trong DB)</th><th>Tên hiển thị</th><th>Ý nghĩa</th><th>Kết thúc</th></tr>
+    <tr><td><code>created</code></td><td>Chờ giao</td><td>PO đã tạo và có hiệu lực (coi như đã gửi NCC), chờ giao hàng, chưa có phiếu nhận</td><td></td></tr>
+    <tr><td><code>partially_received</code></td><td>Nhận một phần</td><td>Kho đã nhận ít nhất một lần nhưng còn dòng chưa đủ số lượng</td><td></td></tr>
+    <tr><td><code>completed</code></td><td>Hoàn tất</td><td>Mọi dòng đã nhận đủ</td><td>x</td></tr>
+    <tr><td><code>cancelled</code></td><td>Đã hủy</td><td>PO bị hủy khi chưa nhận hàng (thường để tạo PO mới thay)</td><td>x</td></tr>
+    <tr><td><code>closed_short</code></td><td>Đóng thiếu</td><td>Đã nhận một phần, nhưng admin quyết định không chờ phần còn thiếu nữa. <span class="tbd">TBD</span></td><td>x</td></tr>
+  </table>
+
+  <h2>Chuyển trạng thái</h2>
+  <table>
+    <tr><th>#</th><th>Đang ở</th><th>Hành động</th><th>Sang</th><th>Ai làm</th><th>Cách chuyển</th></tr>
+    <tr><td>1</td><td>Chờ giao</td><td>Bấm "Hủy PO", nhập lý do</td><td>Đã hủy</td><td>admin / purchaser</td><td>Thủ công. Chỉ khi chưa có phiếu nhận</td></tr>
+    <tr><td>2</td><td>Chờ giao</td><td>Kho lưu phiếu nhận đầu tiên, còn dòng thiếu</td><td>Nhận một phần</td><td>kho</td><td>Tự động khi lưu phiếu</td></tr>
+    <tr><td>3</td><td>Chờ giao, Nhận một phần</td><td>Kho lưu phiếu nhận làm mọi dòng đủ</td><td>Hoàn tất</td><td>kho</td><td>Tự động khi lưu phiếu</td></tr>
+    <tr><td>4</td><td>Nhận một phần</td><td>Bấm "Đóng thiếu", nhập lý do</td><td>Đóng thiếu</td><td>admin</td><td>Thủ công. <span class="tbd">TBD</span></td></tr>
+  </table>
+
+  <h2>Quy tắc</h2>
+  <ul>
+    <li>Chỉ đi tới, không quay lại. Trạng thái kết thúc không đổi nữa.</li>
+    <li>Trạng thái nhận hàng (dòng 2, 3) do hệ thống tự tính khi kho lưu phiếu, người dùng không chọn tay.</li>
+    <li>Không có bước "Đã gửi NCC": gửi Zalo là thủ công, hệ thống không kiểm chứng được. Thay bằng báo cáo <b>PO quá hạn</b> cho admin: PO có ngày giao dự kiến đã qua mà chưa nhận đủ (bắt được cả trường hợp quên gửi lẫn NCC không giao).</li>
+    <li>"Đủ" nghĩa là tổng số lượng đạt (<code>qty_ok</code>) của mỗi dòng &gt;= số đặt. Giao thừa vẫn tính là đủ: nhận và đóng PO luôn (tạm thời).</li>
+    <li>Hủy và đóng thiếu bắt buộc ghi lý do.</li>
+    <li>Mọi lần chuyển trạng thái được ghi vào <code>po_events</code> (ai, lúc nào, lý do).</li>
+  </ul>
+
+  <h2>Xuất PO gửi NCC</h2>
+  <ul>
+    <li>Một layout A4 dùng chung. PDF = mọi trang; ảnh = mỗi trang một file PNG (Zalo gửi được nhiều ảnh).</li>
+    <li>Mỗi trang: mã PO, NCC, ngày giao, "Trang x/y", "Tổng N dòng", QR ở góc. Tổng cộng + ghi chú chỉ ở trang cuối.</li>
+    <li>Giới hạn số dòng mỗi trang (~25), tự ngắt trang theo số dòng thực tế của PO. Không giả định trước số dòng/PO.</li>
+    <li>QR chứa URL + qr_token. Quét ra dữ liệu từ server (cần đăng nhập), không đọc từ nội dung tờ giấy.</li>
+    <li>PDF tiếng Việt cần nhúng font.</li>
+    <li>Quyết định tạm: tùy chọn "In đơn giá" khi xuất (cùng một layout), chưa cần chốt trước. Nếu phương án nào không khả thi thì loại bỏ.</li>
+  </ul>
+
+  <h2>Quy tắc nhận hàng</h2>
+  <ul>
+    <li>qty_actual &lt; qty_ordered: giao thiếu, ghi note. Nếu NCC không giao nữa thì tạo PO mới cho NCC khác.</li>
+    <li>qty_actual &gt; qty_ordered: giao thừa, nhận và ghi note; PO đóng luôn (Hoàn tất). Tạm thời, chưa xác nhận với khách.</li>
+    <li>qty_ok &lt; qty_actual: hàng lỗi, trả về NCC, tính là thiếu, ghi note. Tồn kho chỉ tính qty_ok.</li>
+    <li>Kho ghi 3 số cho mỗi dòng: SL PO, SL thực tế (qty_actual), SL thực tế đạt chất lượng (qty_ok).</li>
+    <li>Kho không xem unit_price.</li>
+    <li>Gửi lại cùng client_request_id: trả về receipt cũ, không tạo mới.</li>
+  </ul>
+</section>
+
+<!-- ============ PHAN QUYEN ============ -->
+<section class="panel" id="roles" role="tabpanel">
+  <h2>Ma trận quyền</h2>
+  <table>
+    <tr><th>Thao tác</th><th class="c">admin</th><th class="c">purchaser</th><th class="c">receiver (kho)</th></tr>
+    <tr><td>Quản lý NCC, mặt hàng</td><td class="c">x</td><td></td><td></td></tr>
+    <tr><td>Tạo PO</td><td class="c">x</td><td class="c">x</td><td></td></tr>
+    <tr><td>Xem giá (po_line_prices)</td><td class="c">x</td><td class="c">x</td><td></td></tr>
+    <tr><td>Hủy PO (chưa nhận)</td><td class="c">x</td><td class="c">x</td><td></td></tr>
+    <tr><td>Xem PO created / partially_received</td><td class="c">x</td><td class="c">x</td><td class="c">x</td></tr>
+    <tr><td>Quét QR, tạo receipt</td><td></td><td></td><td class="c">x</td></tr>
+    <tr><td>Xem PO có chênh lệch</td><td class="c">x</td><td></td><td></td></tr>
+    <tr><td>Xem PO quá hạn chưa nhận đủ</td><td class="c">x</td><td></td><td></td></tr>
+    <tr><td>Đóng thiếu (closed_short)</td><td class="c">x</td><td></td><td></td></tr>
+  </table>
+  <ul>
+    <li><span class="tbd">TBD:</span> purchaser có tách khỏi admin ở giai đoạn đầu không ("trước mắt là admin").</li>
+    <li>Client chỉ có quyền đọc (RLS). Mọi thao tác ghi đi qua RPC, kiểm tra vai trò trong hàm.</li>
+  </ul>
+</section>
+
+<!-- ============ DATABASE ============ -->
+<section class="panel" id="db" role="tabpanel">
+  <h2>Bảng</h2>
+
+  <div class="tn">profiles<small>Hồ sơ người dùng, 1-1 với tài khoản đăng nhập</small></div>
+  <table class="db">
+    <tr><th>Cột</th><th>Type</th><th>Ràng buộc</th><th>Ý nghĩa</th></tr>
+    <tr><td>id</td><td>uuid</td><td>PK, FK auth.users</td><td>Trùng id tài khoản đăng nhập</td></tr>
+    <tr><td>full_name</td><td>text</td><td>not null</td><td>Tên hiển thị</td></tr>
+    <tr><td>role</td><td>app_role</td><td>null</td><td>Vai trò. null = chưa được cấp quyền, không vào được dữ liệu</td></tr>
+    <tr><td>created_at</td><td>timestamptz</td><td>default now()</td><td>Thời điểm tạo hồ sơ</td></tr>
+  </table>
+
+  <div class="tn">suppliers<small>Danh mục nhà cung cấp</small></div>
+  <table class="db">
+    <tr><th>Cột</th><th>Type</th><th>Ràng buộc</th><th>Ý nghĩa</th></tr>
+    <tr><td>id</td><td>bigint</td><td>PK, identity</td><td>Khóa tự tăng</td></tr>
+    <tr><td>name</td><td>text</td><td>not null, khác rỗng</td><td>Tên NCC</td></tr>
+    <tr><td>phone</td><td>text</td><td>null</td><td>SĐT / Zalo liên hệ</td></tr>
+    <tr><td>active</td><td>boolean</td><td>default true</td><td>false = ngừng giao dịch: không chọn được cho PO mới, không xóa để giữ lịch sử</td></tr>
+  </table>
+
+  <div class="tn">items<small>Danh mục mặt hàng</small></div>
+  <table class="db">
+    <tr><th>Cột</th><th>Type</th><th>Ràng buộc</th><th>Ý nghĩa</th></tr>
+    <tr><td>id</td><td>bigint</td><td>PK, identity</td><td>Khóa tự tăng</td></tr>
+    <tr><td>name</td><td>text</td><td>not null, khác rỗng</td><td>Tên mặt hàng</td></tr>
+    <tr><td>unit</td><td>text</td><td>not null</td><td>Đơn vị tính: kg, thùng, chai...</td></tr>
+    <tr><td>allow_decimal</td><td>boolean</td><td>default false</td><td>true = hàng cân, cho số lẻ; false = chỉ nhận số nguyên</td></tr>
+    <tr><td>active</td><td>boolean</td><td>default true</td><td>false = ngừng dùng, không chọn cho PO mới</td></tr>
+  </table>
+
+  <div class="tn">purchase_orders<small>Đầu phiếu PO. Một PO = một NCC. Bất biến sau khi tạo</small></div>
+  <table class="db">
+    <tr><th>Cột</th><th>Type</th><th>Ràng buộc</th><th>Ý nghĩa</th></tr>
+    <tr><td>id</td><td>bigint</td><td>PK, identity</td><td>Khóa tự tăng</td></tr>
+    <tr><td>code</td><td>text</td><td>unique, not null</td><td>Mã PO hiển thị, VD PO-00001; sinh từ sequence</td></tr>
+    <tr><td>supplier_id</td><td>bigint</td><td>FK suppliers, not null</td><td>NCC của PO</td></tr>
+    <tr><td>expected_date</td><td>date</td><td>not null</td><td>Ngày giao dự kiến</td></tr>
+    <tr><td>note</td><td>text</td><td>null</td><td>Ghi chú chung (giờ giao, cổng nhận...)</td></tr>
+    <tr><td>status</td><td>po_status</td><td>not null, default created</td><td>Trạng thái PO (xem tab Quy trình)</td></tr>
+    <tr><td>qr_token</td><td>uuid</td><td>unique, default gen_random_uuid()</td><td>Mã đưa vào QR. Khó đoán, không chứa giá. Giữ nguyên khi hủy để quét còn báo &quot;PO đã hủy&quot;</td></tr>
+    <tr><td>created_by</td><td>uuid</td><td>FK profiles, not null</td><td>Người tạo PO</td></tr>
+    <tr><td>created_at</td><td>timestamptz</td><td>default now()</td><td>Thời điểm tạo</td></tr>
+    <tr><td>cancel_reason</td><td>text</td><td>null</td><td>Lý do hủy. Bắt buộc khi status = cancelled</td></tr>
+    <tr><td>replaced_by_po_id</td><td>bigint</td><td>FK purchase_orders, null</td><td>PO mới thay thế khi hủy để tạo lại</td></tr>
+  </table>
+
+  <div class="tn">po_lines<small>Dòng hàng của PO</small></div>
+  <table class="db">
+    <tr><th>Cột</th><th>Type</th><th>Ràng buộc</th><th>Ý nghĩa</th></tr>
+    <tr><td>id</td><td>bigint</td><td>PK, identity</td><td>Khóa tự tăng</td></tr>
+    <tr><td>po_id</td><td>bigint</td><td>FK purchase_orders, not null</td><td>PO chứa dòng này</td></tr>
+    <tr><td>item_id</td><td>bigint</td><td>FK items, not null</td><td>Mặt hàng đặt</td></tr>
+    <tr><td>qty_ordered</td><td>numeric(12,3)</td><td>&gt; 0</td><td>Số lượng đặt (SL PO)</td></tr>
+    <tr><td colspan="2" style="font-family:Consolas,monospace;font-size:13px">unique (po_id, item_id)</td><td colspan="2">Một mặt hàng chỉ xuất hiện một dòng trong một PO</td></tr>
+  </table>
+
+  <div class="tn">po_line_prices<small>Giá tách bảng riêng để kho không đọc được</small></div>
+  <table class="db">
+    <tr><th>Cột</th><th>Type</th><th>Ràng buộc</th><th>Ý nghĩa</th></tr>
+    <tr><td>po_line_id</td><td>bigint</td><td>PK, FK po_lines</td><td>Dòng PO được định giá (1-1)</td></tr>
+    <tr><td>unit_price</td><td>numeric(14,0)</td><td>&gt;= 0</td><td>Đơn giá, VND, nhập tay. Chỉ admin / purchaser đọc được</td></tr>
+  </table>
+
+  <div class="tn">receipts<small>Mỗi lần kho nhận hàng là một phiếu. Một PO có thể có nhiều phiếu</small></div>
+  <table class="db">
+    <tr><th>Cột</th><th>Type</th><th>Ràng buộc</th><th>Ý nghĩa</th></tr>
+    <tr><td>id</td><td>bigint</td><td>PK, identity</td><td>Khóa tự tăng</td></tr>
+    <tr><td>po_id</td><td>bigint</td><td>FK purchase_orders, not null</td><td>PO được nhận</td></tr>
+    <tr><td>received_by</td><td>uuid</td><td>FK profiles, not null</td><td>Nhân viên kho nhận hàng</td></tr>
+    <tr><td>received_at</td><td>timestamptz</td><td>default now()</td><td>Thời điểm nhận</td></tr>
+    <tr><td>note</td><td>text</td><td>null</td><td>Ghi chú chung của lần nhận (thiếu / thừa / lỗi)</td></tr>
+    <tr><td>client_request_id</td><td>uuid</td><td>unique, not null</td><td>ID do app sinh khi mở form. Gửi lại cùng ID thì không tạo phiếu mới (chống bấm hai lần)</td></tr>
+  </table>
+
+  <div class="tn">receipt_lines<small>Số liệu nhận hàng theo từng dòng PO</small></div>
+  <table class="db">
+    <tr><th>Cột</th><th>Type</th><th>Ràng buộc</th><th>Ý nghĩa</th></tr>
+    <tr><td>id</td><td>bigint</td><td>PK, identity</td><td>Khóa tự tăng</td></tr>
+    <tr><td>receipt_id</td><td>bigint</td><td>FK receipts, not null</td><td>Phiếu nhận chứa dòng này</td></tr>
+    <tr><td>po_line_id</td><td>bigint</td><td>FK po_lines, not null</td><td>Dòng PO tương ứng. SL PO lấy từ po_lines.qty_ordered, không lưu lại</td></tr>
+    <tr><td>qty_actual</td><td>numeric(12,3)</td><td>&gt;= 0</td><td>SL thực tế giao đến</td></tr>
+    <tr><td>qty_ok</td><td>numeric(12,3)</td><td>&gt;= 0, &lt;= qty_actual</td><td>SL đạt chất lượng (OK thực tế)</td></tr>
+    <tr><td>note</td><td>text</td><td>null</td><td>Lý do thiếu / thừa / lỗi của dòng này</td></tr>
+    <tr><td colspan="2" style="font-family:Consolas,monospace;font-size:13px">unique (receipt_id, po_line_id)</td><td colspan="2">Một dòng PO chỉ có một số liệu trong một phiếu</td></tr>
+  </table>
+
+  <div class="tn">po_events<small>Nhật ký thao tác. Chỉ ghi thêm, trigger chặn sửa / xóa</small></div>
+  <table class="db">
+    <tr><th>Cột</th><th>Type</th><th>Ràng buộc</th><th>Ý nghĩa</th></tr>
+    <tr><td>id</td><td>bigint</td><td>PK, identity</td><td>Khóa tự tăng</td></tr>
+    <tr><td>po_id</td><td>bigint</td><td>FK purchase_orders, not null</td><td>PO liên quan</td></tr>
+    <tr><td>actor_id</td><td>uuid</td><td>FK profiles, not null</td><td>Người thực hiện</td></tr>
+    <tr><td>action</td><td>text</td><td>check in (create, cancel, receive, close_short)</td><td>Loại thao tác</td></tr>
+    <tr><td>comment</td><td>text</td><td>null</td><td>Lý do / ghi chú đi kèm</td></tr>
+    <tr><td>created_at</td><td>timestamptz</td><td>default now()</td><td>Thời điểm thao tác</td></tr>
+  </table>
+
+  <h2>Kiểu enum</h2>
+  <table class="db">
+    <tr><th>Enum</th><th>Giá trị</th><th></th><th>Ý nghĩa</th></tr>
+    <tr><td>app_role</td><td>admin</td><td></td><td>Quản lý danh mục, xem mọi thứ</td></tr>
+    <tr><td></td><td>purchaser</td><td></td><td>Tạo / hủy PO, xem giá</td></tr>
+    <tr><td></td><td>receiver</td><td></td><td>Kho: nhận hàng, không xem giá</td></tr>
+    <tr><td>po_status</td><td>created</td><td></td><td>Chờ giao: PO đã tạo, chưa có phiếu nhận</td></tr>
+    <tr><td></td><td>partially_received</td><td></td><td>Đã nhận một phần, còn thiếu</td></tr>
+    <tr><td></td><td>completed</td><td></td><td>Đã nhận đủ</td></tr>
+    <tr><td></td><td>cancelled</td><td></td><td>Đã hủy (chưa nhận hàng)</td></tr>
+    <tr><td></td><td>closed_short</td><td></td><td>Đóng khi còn thiếu (TBD)</td></tr>
+  </table>
+
+  <h2>Quan hệ</h2>
+  <table>
+    <tr><th>Từ</th><th>Đến</th><th>Loại</th></tr>
+    <tr><td>suppliers</td><td>purchase_orders</td><td>1 - n</td></tr>
+    <tr><td>purchase_orders</td><td>po_lines</td><td>1 - n</td></tr>
+    <tr><td>items</td><td>po_lines</td><td>1 - n</td></tr>
+    <tr><td>po_lines</td><td>po_line_prices</td><td>1 - 1</td></tr>
+    <tr><td>purchase_orders</td><td>receipts</td><td>1 - n</td></tr>
+    <tr><td>receipts</td><td>receipt_lines</td><td>1 - n</td></tr>
+    <tr><td>po_lines</td><td>receipt_lines</td><td>1 - n</td></tr>
+    <tr><td>purchase_orders</td><td>po_events</td><td>1 - n</td></tr>
+  </table>
+
+  <h2>Quyết định thiết kế</h2>
+  <ul>
+    <li><code>po_line_prices</code> tách bảng: kho không có quyền đọc giá.</li>
+    <li>PO bất biến sau khi tạo; sửa = hủy + tạo mới (<code>replaced_by_po_id</code>). Không cần version.</li>
+    <li><code>receipts</code> tách khỏi PO: hỗ trợ giao nhiều lần mà không đổi schema.</li>
+    <li>Không lưu qty_ordered trong receipt_lines; lấy từ po_lines qua join.</li>
+    <li>Chênh lệch tính bằng view (không lưu cờ): thiếu = sum(qty_actual) &lt; qty_ordered; thừa = &gt;; lỗi = qty_ok &lt; qty_actual.</li>
+    <li>status lưu để lọc; chỉ đổi qua RPC, cùng transaction với việc ghi receipt.</li>
+    <li>Chưa có bảng tồn kho; sau này tính từ sum(qty_ok).</li>
+    <li>Schema Postgres chuẩn: chạy được trên Supabase và Postgres tự host.</li>
+  </ul>
+</section>
+
+<!-- ============ OPEN ITEMS ============ -->
+<section class="panel" id="open" role="tabpanel">
+  <h2>Cần xác minh</h2>
+  <table>
+    <tr><th>#</th><th>Nội dung</th><th>Ảnh hưởng nếu đổi</th><th style="width:26%">Trả lời</th></tr>
+    <tr><td>1</td><td>Có duyệt PO không</td><td>Thêm status pending_approval, role approver, rule không tự duyệt</td><td><input class="ans" data-k="1" placeholder="..."></td></tr>
+    <tr><td>2</td><td>Có cho sửa PO khi chưa nhận không</td><td>PO không còn bất biến, cần version + QR mới</td><td><input class="ans" data-k="2" placeholder="..."></td></tr>
+    <tr class="done"><td>3</td><td>Giao thừa: nhận hay trả</td><td>Có thể cần ràng buộc qty_actual &lt;= qty_ordered hoặc cờ ngoại lệ</td><td><input class="ans" data-k="3" value="Giao thừa: nhận và đóng PO luôn (tạm thời). Giao thiếu: ghi thiếu; NCC không giao nữa thì tạo PO mới cho NCC khác"></td></tr>
+    <tr class="done"><td>4</td><td>Hàng lỗi: tính tồn kho không</td><td>Cách tính tồn kho và điều kiện completed</td><td><input class="ans" data-k="4" value="Trả về NCC, không tính tồn kho; hàng hỏng tính là thiếu; kho ghi 3 số (SL PO, thực tế, thực tế đạt)"></td></tr>
+    <tr class="done"><td>5</td><td>PO thiếu hàng đóng thế nào</td><td>Trạng thái closed_short, quyền, reason</td><td><input class="ans" data-k="5" value="Ghi PO là thiếu, hiện báo cáo cho admin; NCC không giao nữa thì tạo PO mới cho NCC khác"></td></tr>
+    <tr class="done"><td>6</td><td>Có bước "đã gửi" không</td><td>Bỏ / giữ status sent</td><td><input class="ans" data-k="6" value="Bỏ; tạo xong coi như đã gửi"></td></tr>
+    <tr class="done"><td>7</td><td>Admin đánh dấu "đã xem" chênh lệch không</td><td>Thêm reviewed_by, reviewed_at vào receipts</td><td><input class="ans" data-k="7" value="Có, admin cần xem các PO thiếu"></td></tr>
+    <tr><td>8</td><td>Giao nhiều lần cho một PO có xảy ra không</td><td>Giao diện kho; schema không đổi</td><td><input class="ans" data-k="8" placeholder="..."></td></tr>
+    <tr class="done"><td>9</td><td>purchaser tách khỏi admin không</td><td>Phân quyền, RLS</td><td><input class="ans" data-k="9" value="Có, tách"></td></tr>
+    <tr><td>10</td><td>Server nội bộ hay cloud (Supabase)</td><td>Hạ tầng, backup; schema không đổi</td><td><input class="ans" data-k="10" placeholder="..."></td></tr>
+    <tr><td>11</td><td>Admin có cần báo cáo PO quá hạn (qua ngày giao dự kiến mà chưa nhận đủ) không</td><td>Thay cho bước "đã gửi"; cần thêm màn hình báo cáo</td><td><input class="ans" data-k="11" placeholder="..."></td></tr>
+  </table>
+
+  <h2>Ghi chú các câu đã trả lời (03/11/2026)</h2>
+  <table>
+    <tr><th>#</th><th>Quyết định</th><th>Hệ quả / còn mở</th></tr>
+    <tr><td>3</td>
+      <td>Giao thiếu: ghi nhận là thiếu. Nếu NCC không giao nữa thì tạo PO mới cho NCC khác. Giao thừa: nhận và đóng PO luôn (tạm thời, chưa xác nhận với khách).</td>
+      <td><ul>
+        <li>Giao thừa: <code>qty_actual</code> được phép lớn hơn <code>qty_ordered</code>; PO tự chuyển Hoàn tất.</li>
+        <li>PO mới mua phần thiếu cần liên kết với PO cũ (có thể thêm cột tham chiếu).</li>
+        <li>PO cũ cần cách kết thúc (xem #5).</li>
+      </ul></td></tr>
+    <tr><td>4</td>
+      <td>Hàng lỗi trả về NCC, không tính tồn kho.</td>
+      <td><ul>
+        <li>Tồn kho tính theo <code>qty_ok</code>.</li>
+        <li>Hàng lỗi coi như thiếu (đã thống nhất trước đó).</li>
+        <li>Đã xác nhận: điều kiện "đủ" (Hoàn tất) tính theo <code>qty_ok</code>; hàng hỏng tính là thiếu. Kho ghi 3 số: SL PO, thực tế, thực tế đạt chất lượng.</li>
+      </ul></td></tr>
+    <tr><td>5</td>
+      <td>PO thiếu được ghi nhận là thiếu và hiện trong báo cáo cho admin.</td>
+      <td><ul>
+        <li>Còn mở: admin có thao tác đóng PO thiếu không, hay PO cứ ở trạng thái "Nhận một phần"? (<code>closed_short</code> vẫn TBD)</li>
+        <li>Nếu NCC không giao nữa và đã tạo PO mới (#3) thì PO cũ cần được đóng để không tồn đọng.</li>
+      </ul></td></tr>
+    <tr><td>6</td>
+      <td>Bỏ trạng thái "Đã gửi NCC". Tạo PO xong coi như đã gửi, trạng thái đầu là "Chờ giao".</td>
+      <td><ul>
+        <li>Lý do: gửi Zalo là thủ công, nút "đã gửi" chỉ là lời tự khai, hệ thống không kiểm chứng được.</li>
+        <li>Thay bằng báo cáo PO quá hạn cho admin (xem #11).</li>
+        <li>Giảm 1 trạng thái (<code>sent</code>) và 1 bước thao tác.</li>
+      </ul></td></tr>
+    <tr><td>7</td>
+      <td>Admin cần xem các PO thiếu.</td>
+      <td><ul>
+        <li>Cần màn hình / báo cáo "PO thiếu" cho admin.</li>
+        <li>Còn mở: có nút "đã xem" (<code>reviewed_by</code>, <code>reviewed_at</code>) hay chỉ xem?</li>
+      </ul></td></tr>
+    <tr><td>9</td>
+      <td>purchaser là vai trò riêng, tách khỏi admin.</td>
+      <td><ul>
+        <li>Ba vai trò độc lập: admin, purchaser, receiver.</li>
+        <li>Còn mở: ma trận quyền ở tab Phân quyền hiện cho admin tạo / hủy PO; có giữ quyền này cho admin không.</li>
+      </ul></td></tr>
+  </table>
+</section>
+
+<!-- ============ DEPLOY ============ -->
+<section class="panel" id="deploy" role="tabpanel">
+  <h2>Hướng deploy</h2>
+  <table>
+    <tr><th>Phương án</th><th>Chi phí</th><th>Ghi chú</th></tr>
+    <tr><td>Cloud: Cloudflare Pages + Supabase (trả phí)</td><td>Thấp, hàng tháng</td><td>Backup có sẵn; không cần người quản trị server. <b>Đề xuất cho vận hành thật.</b></td></tr>
+    <tr><td>Cloud gói miễn phí (pilot)</td><td>0</td><td>Không có backup, project bị tạm dừng khi không hoạt động. Chỉ dùng giai đoạn MVP (1–2 tháng); xuất dữ liệu tay mỗi tuần.</td></tr>
+    <tr><td>Server riêng tại công ty</td><td>Máy, UPS, mạng + người quản trị</td><td>Tổng chi phí dự kiến cao hơn cloud. Phải tự backup, tự vá lỗi.</td></tr>
+  </table>
+  <ul>
+    <li>Lập bảng so sánh tổng chi phí 3 năm (cloud và server riêng) để trình khách. Cần kiểm tra giá hiện hành.</li>
+    <li>Bảo mật cloud: client chỉ đọc, mọi thao tác ghi qua RPC; không đưa service_role key vào trình duyệt; MFA cho tài khoản Supabase / Cloudflare (1–2 người); backup tự động + bản sao định kỳ về công ty.</li>
+    <li>Tùy chọn: Cloudflare Access trước app (miễn phí dưới 50 người).</li>
+  </ul>
+
+  <h2>Tài khoản</h2>
+  <table>
+    <tr><th></th><th>Google cá nhân</th><th>Tài khoản nội bộ (IT cấp)</th></tr>
+    <tr><td>Cấp quyền</td><td>IT nhập email vào danh sách cho phép</td><td>IT tạo tài khoản + mật khẩu</td></tr>
+    <tr><td>Nhân viên nghỉ</td><td>Chỉ khóa được quyền trong app</td><td>Khóa tài khoản là hết</td></tr>
+    <tr><td>Thiết bị kho dùng chung</td><td>Đăng nhập Gmail cá nhân trên máy chung: không phù hợp</td><td>Đăng nhập theo tên công ty</td></tr>
+    <tr><td>MFA</td><td>Công ty không ép được</td><td>Bắt buộc cho IT / admin</td></tr>
+    <tr><td>Quên mật khẩu</td><td>Google lo</td><td>IT đặt lại thủ công</td></tr>
+  </table>
+  <ul>
+    <li><b>Đề xuất:</b> tài khoản nội bộ do IT cấp; Google cá nhân là phương án phụ. Công ty không có Google Workspace / Microsoft 365.</li>
+    <li>Mật khẩu tối thiểu theo độ dài quy định; bắt đổi mật khẩu ở lần đăng nhập đầu.</li>
+    <li>Cần màn hình "Quản lý người dùng" cho IT (tạo, đặt lại mật khẩu, khóa), gọi hàm phía server.</li>
+  </ul>
+
+  <h2>Nhân viên nghỉ</h2>
+  <ul>
+    <li>Vô hiệu hóa (<code>profiles.active = false</code>), không xóa: PO và phiếu nhận cũ còn tham chiếu.</li>
+    <li>Kiểm tra <code>active</code> ở phía server trong mọi thao tác; phiên đăng nhập còn hạn vẫn bị chặn ngay.</li>
+    <li>Ghi nhật ký ai khóa ai.</li>
+  </ul>
+
+  <h2>Vai trò quản trị</h2>
+  <ul>
+    <li>IT có quyền cao nhất (cần xác nhận với khách).</li>
+    <li>Đề xuất tách: IT quản trị tài khoản, cấu hình, xem nhật ký; không tạo PO / phiếu nhận dưới tên người khác.</li>
+    <li>Mọi thao tác của IT được ghi nhật ký, nhật ký không sửa được.</li>
+    <li>Người vào được dashboard Supabase bypass mọi phân quyền: giới hạn 1–2 người, bật MFA.</li>
+  </ul>
+
+  <h2>Nhiều người dùng</h2>
+  <ul>
+    <li>Mỗi người một tài khoản, kể cả kho. Không dùng tài khoản chung.</li>
+    <li>Máy chung ở kho: giữ phiên dài trong ca; đổi người thì đăng xuất / đăng nhập lại. Mọi phiếu nhận ghi tên người nhận.</li>
+    <li>Hai người cùng nhận một PO tạo hai phiếu; cảnh báo khi tổng đã nhận vượt số đặt.</li>
+  </ul>
+
+  <h2>Cần xác minh</h2>
+  <table>
+    <tr><th>#</th><th>Nội dung</th></tr>
+    <tr><td>1</td><td>Vì sao khách không muốn trả phí hàng tháng (thẻ quốc tế, dữ liệu ra nước ngoài, hay muốn sở hữu)</td></tr>
+    <tr><td>2</td><td>IT có được làm nghiệp vụ (tạo PO, nhận hàng) không, hay chỉ quản trị</td></tr>
+    <tr><td>3</td><td>Kho dùng thiết bị riêng hay máy chung; số người theo ca</td></tr>
+    <tr><td>4</td><td>IT cấp tài khoản cho cả kho không</td></tr>
+  </table>
+</section>
+
+<script>
+  const tabs = document.querySelectorAll('.tab');
+  function show(id) {
+    tabs.forEach(t => t.setAttribute('aria-selected', t.dataset.tab === id));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === id));
+    history.replaceState(null, '', '#' + id);
+  }
+  tabs.forEach(t => t.addEventListener('click', () => show(t.dataset.tab)));
+
+  // Ghi chú nhập tay được lưu trong trình duyệt này (localStorage), không ghi vào file.
+  document.querySelectorAll('input.ans').forEach(inp => {
+    const key = 'po-spec-ans-' + inp.dataset.k;
+    const saved = localStorage.getItem(key);
+    if (saved !== null) inp.value = saved;
+    inp.addEventListener('input', () => localStorage.setItem(key, inp.value));
+  });
+  const start = location.hash.slice(1);
+  if (document.getElementById(start)?.classList.contains('panel')) show(start);
+</script>
+</body>
+</html>

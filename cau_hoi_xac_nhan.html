@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Câu hỏi xác nhận - Hệ thống quản lý PO và nhập kho</title>
+<style>
+  :root { --ink:#1b2939; --line:#d5dde7; --accent:#1d4ed8; --warn:#b45309; }
+  * { box-sizing:border-box; }
+  body { font:15px/1.55 system-ui,"Segoe UI",Arial,sans-serif; color:var(--ink); max-width:820px; margin:24px auto; padding:0 16px 48px; }
+  h1 { font-size:21px; margin:0 0 4px; }
+  .sub { color:#64748b; margin:0 0 8px; }
+  h2 { font-size:16px; margin:30px 0 10px; padding-bottom:5px; border-bottom:2px solid var(--line); color:#164b7d; }
+  .q { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:12px 0; break-inside:avoid; }
+  .q h3 { font-size:15px; margin:0 0 6px; display:flex; gap:10px; align-items:baseline; }
+  .n { flex:none; min-width:24px; height:24px; line-height:24px; text-align:center; background:var(--accent); color:#fff; border-radius:50%; font-size:13px; font-weight:600; }
+  .pri { margin-left:auto; flex:none; font-size:11px; font-weight:600; color:var(--warn); border:1px solid var(--warn); border-radius:999px; padding:0 8px; }
+  .ex { background:#f1f5f9; border-radius:6px; padding:7px 11px; margin:6px 0 0; font-size:14px; }
+  @media print { body { margin:0; } }
+</style>
+</head>
+<body>
+
+<h1>Câu hỏi xác nhận</h1>
+<p class="sub">Hệ thống quản lý PO và nhập kho. Anh/chị trả lời qua tin nhắn, ghi rõ số câu.</p>
+
+<h2>1. Tạo và gửi PO</h2>
+
+<section class="q">
+  <h3><span class="n">1</span>PO có cần người duyệt trước khi gửi cho nhà cung cấp không?<span class="pri">Ưu tiên</span></h3>
+  <div class="ex"><b>Ví dụ:</b> Chị Lan tạo PO mua 50 kg thịt heo. Chị gửi ngay cho nhà cung cấp, hay phải có trưởng bộ phận xem và bấm "Đồng ý" trước? Nếu có duyệt, mọi PO hay chỉ PO từ một số tiền trở lên?</div>
+</section>
+
+<section class="q">
+  <h3><span class="n">2</span>Khi PO bị sai thì xử lý thế nào?<span class="pri">Ưu tiên</span></h3>
+  <div class="ex"><b>Ví dụ:</b> Chị Lan nhập nhầm 50 kg thay vì 5 kg, hàng chưa về. Cách 1: hủy PO này và tạo PO mới (mã PO sẽ khác, phải báo lại nhà cung cấp). Cách 2: sửa trực tiếp trên PO đó (giữ nguyên mã PO).</div>
+</section>
+
+<section class="q">
+  <h3><span class="n">3</span>PO gửi cho nhà cung cấp có hiện đơn giá không?</h3>
+  <div class="ex"><b>Ví dụ:</b> Nhà cung cấp thấy "Thịt heo 50 kg - 120.000 đ/kg", hay chỉ thấy "Thịt heo 50 kg".</div>
+</section>
+
+<h2>2. Nhận hàng tại kho</h2>
+
+<section class="q">
+  <h3><span class="n">4</span>Một PO có giao nhiều lần không?</h3>
+  <div class="ex"><b>Ví dụ:</b> PO đặt 100 thùng nước. Sáng nhà cung cấp giao 60 thùng, chiều giao nốt 40 thùng.</div>
+</section>
+
+<section class="q">
+  <h3><span class="n">5</span>Nhân viên kho nhập nhầm số lượng sau khi đã lưu thì sửa thế nào?</h3>
+  <div class="ex"><b>Ví dụ:</b> Kho nhập 40 kg nhưng thực tế nhận 14 kg, đã bấm Lưu. Ai được sửa (kho tự sửa, hay chỉ admin), và có cần ghi lý do không? Có thể sửa ngay hay phải hủy phiếu đó rồi nhập lại?</div>
+</section>
+
+<h2>3. Báo cáo cho admin</h2>
+
+<section class="q">
+  <h3><span class="n">6</span>Admin xem danh sách PO giao thiếu để làm gì?</h3>
+  <div class="ex"><b>Ví dụ:</b> Mỗi sáng admin mở danh sách "PO giao thiếu hôm qua". Admin chỉ xem, hay cần bấm "Đã xử lý" để biết PO nào đã giải quyết xong?</div>
+</section>
+
+<section class="q">
+  <h3><span class="n">7</span>Admin có cần danh sách PO quá hạn chưa nhận đủ hàng không?</h3>
+  <div class="ex"><b>Ví dụ:</b> PO hẹn giao ngày 5 nhưng đến ngày 6 kho vẫn chưa nhận gì. Hệ thống báo cho admin biết để hỏi lại nhà cung cấp (có thể do quên gửi PO, hoặc nhà cung cấp chưa giao). Việc này thay cho nút "Đã gửi" mà nhân viên tự bấm.</div>
+</section>
+
+<h2>4. Người dùng và quyền</h2>
+
+<section class="q">
+  <h3><span class="n">8</span>Admin có được tạo và hủy PO không, hay chỉ nhân viên thu mua?</h3>
+  <div class="ex"><b>Ví dụ:</b> Khi chị Lan nghỉ phép, admin có được tạo PO thay không?</div>
+</section>
+
+<h2>5. Triển khai</h2>
+
+<section class="q">
+  <h3><span class="n">9</span>Có đồng ý chạy thử 1-2 tháng bằng gói miễn phí trước khi quyết định không?<span class="pri">Ưu tiên</span></h3>
+  <div class="ex"><b>Ví dụ:</b> Trong thời gian chạy thử công ty không mất phí. Đổi lại, dữ liệu không được sao lưu tự động nên phải xuất file lưu lại mỗi tuần, và nếu có sự cố thì có thể mất dữ liệu của thời gian chạy thử. Sau đó mới chọn hướng triển khai chính thức.</div>
+</section>
+
+</body>
+</html>
