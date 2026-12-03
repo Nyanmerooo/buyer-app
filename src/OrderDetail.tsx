@@ -288,7 +288,14 @@ export default function OrderDetail({ orderId, profile }: { orderId: number; pro
   const showSpecial = special || canApprove || (canHandle && !order.handled_at)
   const specialActions = [canCancel && 'hủy PO', canShort && 'đóng thiếu', canApprove && 'duyệt / từ chối', canHandle && 'đánh dấu đã xử lý', canReopen && 'mở lại PO'].filter(Boolean).join(', ')
   const hasReceipt = receipts.length > 0
-  const total = lines.reduce((sum, l) => sum + l.qty_ordered * (prices[l.po_line_id] ?? 0), 0)
+  // Có phiếu nhận thì tính tiền theo số đạt thực nhận (khớp file MISA), chưa nhận thì theo số đặt.
+  const unitPrice = (l: Progress) => prices[l.po_line_id] ?? 0
+  const lineAmount = (l: Progress) => Math.round((hasReceipt ? l.qty_ok_total : l.qty_ordered) * unitPrice(l))
+  const poAmount = (l: Progress) => Math.round(l.qty_ordered * unitPrice(l))
+  const total = lines.reduce((sum, l) => sum + lineAmount(l), 0)
+  const poTotal = lines.reduce((sum, l) => sum + poAmount(l), 0)
+  const vatTotal = lines.reduce((sum, l) => (vats[l.po_line_id] === undefined ? sum : sum + Math.round((lineAmount(l) * vats[l.po_line_id]) / 100)), 0)
+  const hasVat = lines.some((l) => vats[l.po_line_id] !== undefined)
   const lastReject = [...events].reverse().find((x) => x.action === 'reject')
   const khoReport = [...events].reverse().find((x) => x.action === 'receiver_close_short')
   const itemName = (poLineId: number) => lines.find((l) => l.po_line_id === poLineId)?.item_name ?? ''
@@ -445,7 +452,7 @@ export default function OrderDetail({ orderId, profile }: { orderId: number; pro
               <th className="num">Thiếu</th>
               {showPrice && <th className="num">Đơn giá</th>}
               {showPrice && <th className="num">Thuế</th>}
-              {showPrice && <th className="num">Thành tiền</th>}
+              {showPrice && <th className="num">{hasReceipt ? 'Thành tiền (theo số đạt)' : 'Thành tiền'}</th>}
             </tr>
           </thead>
           <tbody>
@@ -472,7 +479,8 @@ export default function OrderDetail({ orderId, profile }: { orderId: number; pro
                 {showPrice && <td className="num">{vats[l.po_line_id] !== undefined ? `${vats[l.po_line_id]}%` : <span className="muted">—</span>}</td>}
                 {showPrice && (
                   <td className="num">
-                    <b>{fmtMoney(l.qty_ordered * (prices[l.po_line_id] ?? 0))}</b>
+                    <b>{fmtMoney(lineAmount(l))}</b>
+                    {hasReceipt && lineAmount(l) !== poAmount(l) && <div className="muted" style={{ fontSize: 12 }}>PO: {fmtMoney(poAmount(l))}</div>}
                   </td>
                 )}
               </tr>
@@ -480,14 +488,32 @@ export default function OrderDetail({ orderId, profile }: { orderId: number; pro
           </tbody>
           {showPrice && (
             <tfoot>
+              {hasReceipt && total !== poTotal && (
+                <tr>
+                  <td colSpan={9} className="num muted">
+                    Tổng theo PO ban đầu
+                  </td>
+                  <td className="num muted">{fmtMoney(poTotal)}</td>
+                </tr>
+              )}
               <tr>
                 <td colSpan={9} className="num">
-                  Tổng cộng
+                  {hasReceipt ? 'Tổng cộng (theo số đạt thực nhận)' : 'Tổng cộng'}
                 </td>
                 <td className="num">
                   <b>{fmtMoney(total)}</b>
                 </td>
               </tr>
+              {hasVat && (
+                <tr>
+                  <td colSpan={9} className="num">
+                    Tiền thuế GTGT (thành tiền × % thuế)
+                  </td>
+                  <td className="num">
+                    <b>{fmtMoney(vatTotal)}</b>
+                  </td>
+                </tr>
+              )}
             </tfoot>
           )}
         </table></div>
