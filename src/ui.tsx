@@ -15,7 +15,8 @@ export function Empty({ icon: Icon = Inbox, title, text, action }: { icon?: Luci
   )
 }
 
-// Ô nhập số tiền: hiện dấu chấm nghìn (200.000) và gợi ý rút gọn (200 nghìn). value là chuỗi chỉ gồm chữ số.
+// Ô nhập số tiền: tự hiện dấu chấm nghìn (200.000), số lẻ gõ dấu phẩy (33.333,333, tối đa 3 số lẻ).
+// value là chuỗi dạng "33333.333" (dấu chấm là dấu thập phân). Dấu chấm gõ vào bị bỏ qua vì ô tự thêm dấu nghìn, tránh nhầm 50.000 thành 50.
 const moneyFmt = new Intl.NumberFormat('vi-VN')
 const shortFmt = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 })
 
@@ -26,19 +27,39 @@ export function moneyHint(n: number) {
   return ''
 }
 
-export function MoneyInput({ value, onChange, label, placeholder }: { value: string; onChange: (digits: string) => void; label: string; placeholder?: string }) {
+function moneyValue(raw: string): string {
+  const comma = raw.indexOf(',')
+  const int = (comma === -1 ? raw : raw.slice(0, comma)).replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 12)
+  if (comma === -1) return int
+  return `${int || '0'}.${raw.slice(comma + 1).replace(/\D/g, '').slice(0, 3)}`
+}
+
+function moneyText(value: string): string {
+  if (!value) return ''
+  const [int, dec] = value.split('.')
+  const grouped = moneyFmt.format(Number(int))
+  return dec === undefined ? grouped : `${grouped},${dec}`
+}
+
+export function MoneyInput({ value, onChange, label, placeholder }: { value: string; onChange: (value: string) => void; label: string; placeholder?: string }) {
+  const [focused, setFocused] = useState(false)
   const n = Number(value)
-  const hint = value ? moneyHint(n) : ''
+  const big = value ? moneyHint(n) : ''
+  const hint = focused ? [big, value.includes('.') ? '' : 'số lẻ: dấu ,'].filter(Boolean).join(' · ') : big
   return (
     <div className="money-cell">
       <div className="qty-group">
         <input
           type="text"
-          inputMode="numeric"
+          inputMode="decimal"
           autoComplete="off"
-          value={value ? moneyFmt.format(n) : ''}
-          onChange={(e) => onChange(e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 12))}
-          onFocus={(e) => e.target.select()}
+          value={moneyText(value)}
+          onChange={(e) => onChange(moneyValue(e.target.value))}
+          onFocus={(e) => {
+            setFocused(true)
+            e.target.select()
+          }}
+          onBlur={() => setFocused(false)}
           placeholder={placeholder}
           aria-label={label}
           required

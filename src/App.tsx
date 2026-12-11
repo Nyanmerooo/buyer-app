@@ -32,6 +32,7 @@ import Catalog from './Catalog'
 import Users from './Users'
 import ChangePassword from './ChangePassword'
 import Export from './Export'
+import MisaExport from './MisaExport'
 import KhoReports from './KhoReports'
 import Requests from './Requests'
 import NeedBuy from './NeedBuy'
@@ -138,6 +139,7 @@ const NAV = {
   users: { to: '/users', label: 'Người dùng', short: 'Người dùng', icon: UsersIcon, active: (r) => r.startsWith('/users') } as NavItem,
   export: { to: '/export', label: 'Xuất dữ liệu', short: 'Xuất', icon: FileDown, active: (r) => r.startsWith('/export') } as NavItem,
   settings: { to: '/settings', label: 'Cài đặt', short: 'Cài đặt', icon: SettingsIcon, active: (r) => r.startsWith('/settings') } as NavItem,
+  misa: { to: '/misa', label: 'Xuất MISA', short: 'Xuất MISA', icon: FileDown, active: (r) => r.startsWith('/misa') } as NavItem,
 }
 
 function navFor(role: Role | null): NavGroup[] {
@@ -154,7 +156,7 @@ function navFor(role: Role | null): NavGroup[] {
       { label: 'Từ kho', items: [NAV.needBuy, NAV.kho] },
     ]
   }
-  if (role === 'receiver') return [{ items: [NAV.receive, NAV.requests] }]
+  if (role === 'receiver') return [{ items: [NAV.receive, NAV.requests, NAV.misa] }]
   return []
 }
 
@@ -233,6 +235,15 @@ function Shell({ userId, email, mustChange }: { userId: string; email: string; m
     content = <ReceiveHome />
   } else if (route === '/requests' && isReceiver) {
     content = <Requests key={route} />
+  } else if (route === '/misa' && isReceiver) {
+    content = (
+      <>
+        <div className="page-head">
+          <h2>Xuất MISA</h2>
+        </div>
+        <MisaExport />
+      </>
+    )
   } else if (isReceiver) {
     content = <ReceiveHome />
   } else if (route === '/new' && canCreate) {

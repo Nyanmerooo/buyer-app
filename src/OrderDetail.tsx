@@ -8,6 +8,7 @@ import {
   fmtDate,
   fmtDateTime,
   fmtMoney,
+  fmtPrice,
   fmtNum,
   go,
   qrUrl,
@@ -407,8 +408,13 @@ export default function OrderDetail({ orderId, profile }: { orderId: number; pro
               <CalendarDays size={18} />
             </span>
             <div>
-              <div className="k">Ngày giao hàng</div>
+              <div className="k">Ngày giao dự kiến</div>
               <div className="v">{fmtDate(order.expected_date)}</div>
+              {hasReceipt && (
+                <div className="sub">
+                  Nhận thực tế: {[...new Set(receipts.map((r) => fmtDate(r.received_at)))].join(', ')}
+                </div>
+              )}
             </div>
           </div>
           <div className="info-item">
@@ -475,7 +481,7 @@ export default function OrderDetail({ orderId, profile }: { orderId: number; pro
                   {l.qty_defect > 0 && <span className="flag warn">Lỗi {fmtNum(l.qty_defect)}</span>}
                 </td>
                 <td className="num">{l.qty_short > 0 && hasReceipt ? <span className="flag bad">{fmtNum(l.qty_short)}</span> : <span className="muted">—</span>}</td>
-                {showPrice && <td className="num">{fmtMoney(prices[l.po_line_id] ?? 0)}</td>}
+                {showPrice && <td className="num">{fmtPrice(prices[l.po_line_id] ?? 0)}</td>}
                 {showPrice && <td className="num">{vats[l.po_line_id] !== undefined ? `${vats[l.po_line_id]}%` : <span className="muted">—</span>}</td>}
                 {showPrice && (
                   <td className="num">

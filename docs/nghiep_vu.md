@@ -112,6 +112,7 @@ Quy tắc:
 | Duyệt / từ chối PO (khi bật duyệt) | x | | |
 | Bật / tắt công tắc duyệt | x | | |
 | Xem giá | x | x | |
+| Xuất file MISA (thấy đơn giá, thuế trong file) | x | | x |
 | Xem PO `created` / `partially_received` | x | x | x |
 | Quét QR, tạo phiếu nhận | | | x |
 | Báo NCC không giao thêm (đóng PO theo số thực nhận, bắt buộc ghi lý do) | | | x |
@@ -233,6 +234,7 @@ Nguyên tắc thiết kế:
 - Hàng lỗi trả về NCC: hiện chỉ ghi chú, chưa có phiếu trả hàng. Có cần cho kế toán không.
 - Kho nhập nhầm lúc đêm: chỉ admin sửa, ai làm việc đó ngoài giờ? Có cho kho hủy phiếu vừa lưu trong vài phút không.
 - Quy đổi đơn vị (thùng / chai / kg): hiện mỗi mặt hàng một đơn vị, không quy đổi.
+- [TẠM] Kho xuất file MISA theo yêu cầu khách, nên kho thấy đơn giá, thành tiền, thuế trong file (trái với quy tắc ban đầu "kho không xem giá"). Cần chốt lại với khách: giữ vậy, hay chuyển việc xuất MISA cho kế toán / admin.
 - Đề xuất mua: kho đề xuất nhiều hơn số thu mua đặt thì phần còn lại xử lý thế nào (hiện coi như xong); có cần mức ưu tiên ngoài cờ Gấp; ai được thấy phiếu của kho khác; giá trên PO đã gồm thuế hay chưa (ảnh hưởng cách tính tiền thuế khi xuất MISA).
 - Lý do khách không muốn trả phí hàng tháng. Có người phụ trách nếu mua máy chủ riêng không.
 

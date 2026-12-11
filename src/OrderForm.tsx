@@ -198,7 +198,7 @@ export default function OrderForm({ mode }: { mode: FormMode }) {
   const ofSupplier = supplierId ? itemOptions.filter((i) => linked?.has(String(i.id))) : []
   const supplierName = suppliers.find((s) => String(s.id) === supplierId)?.name
   const filledCount = lines.filter((l) => l.item_id).length
-  const total = lines.reduce((sum, l) => sum + (Number(l.quantity) || 0) * (Number(l.unit_price) || 0), 0)
+  const total = lines.reduce((sum, l) => sum + Math.round((Number(l.quantity) || 0) * (Number(l.unit_price) || 0)), 0)
 
   async function addSupplier() {
     if (!newSupplier) return
@@ -396,7 +396,7 @@ export default function OrderForm({ mode }: { mode: FormMode }) {
                 </div>
               )}
               <label>
-                Ngày giao hàng
+                Ngày giao dự kiến
                 <DateInput value={expectedDate} min={mode.kind === 'edit' ? undefined : todayVN()} onChange={setExpectedDate} required />
               </label>
               <label>

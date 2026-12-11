@@ -19,8 +19,6 @@ export const MISA_CONFIG = {
   unreasonable: 'Không',
 }
 
-const RECEIPT_STATUS = ['completed', 'closed_short']
-
 export type MisaLine = { itemCode: string | null; itemName: string; unit: string; qty: number; price: number; vat: number | null }
 export type MisaPo = {
   id: number
@@ -40,77 +38,47 @@ function lineMoney(l: MisaLine) {
   return { vatRate, amount, vatAmount: Math.round((amount * vatRate) / 100) }
 }
 
-const vnDate = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' })
 const ddmmyyyy = (iso: string) => iso.split('-').reverse().join('/')
 
-type PoRow = {
+type RpcPo = {
   id: number
   code: string
-  suppliers: MisaPo['supplier']
-  receipts: { received_at: string }[]
-  po_lines: {
-    unit: string
-    items: { code: string | null; name: string } | null
-    po_line_prices: { unit_price: number; vat_rate: number | null } | null
-    receipt_lines: { qty_ok: number }[]
-  }[]
+  last_date: string
+  supplier: MisaPo['supplier']
+  lines: { unit: string; item_code: string | null; item_name: string; qty: number | string; unit_price: number | string | null; vat_rate: number | string | null }[]
 }
 
 // PO đã hoàn tất / đóng thiếu có lần nhận cuối nằm trong khoảng ngày. Mỗi PO gộp mọi lần nhận.
+// Chạy trong hàm get_misa_pos (admin và kho), vì kho không đọc trực tiếp được PO đã kết thúc và giá.
 export async function loadMisaPos(from: string, to: string): Promise<MisaPo[]> {
-  const ids = new Set<number>()
-  for (let start = 0; ; start += 1000) {
-    const { data, error } = await supabase
-      .from('receipts')
-      .select('po_id, purchase_orders!inner(status)')
-      .gte('received_at', `${from}T00:00:00+07:00`)
-      .lte('received_at', `${to}T23:59:59.999+07:00`)
-      .in('purchase_orders.status', RECEIPT_STATUS)
-      .range(start, start + 999)
-    if (error) throw new Error(error.message)
-    data.forEach((r) => ids.add(r.po_id))
-    if (data.length < 1000) break
-  }
-
-  const all = [...ids]
+  const { data, error } = await supabase.rpc('get_misa_pos', { p_from: from, p_to: to })
+  if (error) throw new Error(error.message)
   const pos: MisaPo[] = []
-  for (let i = 0; i < all.length; i += 80) {
-    const { data, error } = await supabase
-      .from('purchase_orders')
-      .select(
-        'id, code, suppliers(code, name, address, tax_code), receipts(received_at), po_lines(unit, items(code, name), po_line_prices(unit_price, vat_rate), receipt_lines(qty_ok))',
-      )
-      .in('id', all.slice(i, i + 80))
-    if (error) throw new Error(error.message)
-    for (const p of data as unknown as PoRow[]) {
-      const lastIso = p.receipts.map((r) => vnDate(r.received_at)).sort().at(-1) ?? ''
-      if (lastIso < from || lastIso > to) continue
-      const lines: MisaLine[] = p.po_lines
-        .map((l) => ({
-          itemCode: l.items?.code ?? null,
-          itemName: l.items?.name ?? '',
-          unit: l.unit,
-          qty: l.receipt_lines.reduce((s, x) => s + Number(x.qty_ok), 0),
-          price: Number(l.po_line_prices?.unit_price ?? 0),
-          vat: l.po_line_prices?.vat_rate == null ? null : Number(l.po_line_prices.vat_rate),
-        }))
-        .filter((l) => l.qty > 0)
-      if (lines.length === 0) continue
-      pos.push({
-        id: p.id,
-        code: p.code,
-        supplier: p.suppliers,
-        lastIso,
-        lines,
-        total: lines.reduce((s, l) => s + lineMoney(l).amount, 0),
-        vatTotal: lines.reduce((s, l) => s + lineMoney(l).vatAmount, 0),
-        missingCodes: (p.suppliers?.code ? 0 : 1) + lines.filter((l) => !l.itemCode).length,
-      })
-    }
+  for (const p of (data ?? []) as RpcPo[]) {
+    const lines: MisaLine[] = p.lines
+      .map((l) => ({
+        itemCode: l.item_code,
+        itemName: l.item_name,
+        unit: l.unit,
+        qty: Number(l.qty),
+        price: Number(l.unit_price ?? 0),
+        vat: l.vat_rate == null ? null : Number(l.vat_rate),
+      }))
+      .filter((l) => l.qty > 0)
+    if (lines.length === 0) continue
+    pos.push({
+      id: p.id,
+      code: p.code,
+      supplier: p.supplier,
+      lastIso: p.last_date,
+      lines,
+      total: lines.reduce((s, l) => s + lineMoney(l).amount, 0),
+      vatTotal: lines.reduce((s, l) => s + lineMoney(l).vatAmount, 0),
+      missingCodes: (p.supplier?.code ? 0 : 1) + lines.filter((l) => !l.itemCode).length,
+    })
   }
-  return pos.sort((a, b) => a.lastIso.localeCompare(b.lastIso) || a.code.localeCompare(b.code))
+  return pos
 }
-
 // Mỗi dòng hàng của mỗi PO là một dòng trong file.
 export function buildMisaRows(pos: MisaPo[]): (string | number)[][] {
   const c = MISA_CONFIG
@@ -156,7 +124,7 @@ export function buildMisaRows(pos: MisaPo[]): (string | number)[][] {
 // Số nguyên dùng định dạng không có phần lẻ, vì "#,##0.###" làm Excel hiện dấu chấm thừa ("12.").
 const NUMBER_FORMATS: Record<number, string> = {
   [COL.quantity]: '#,##0.###',
-  [COL.price]: '#,##0',
+  [COL.price]: '#,##0.###',
   [COL.amount]: '#,##0',
   [COL.vatAmount]: '#,##0',
 }

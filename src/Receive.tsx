@@ -9,6 +9,14 @@ import Combobox, { type ComboOption } from './Combobox'
 
 type FoundRow = { id: number; code: string; qr_token: string; status: PoStatus; expected_date: string; supplier_name: string }
 
+// Cho ghi phiếu muộn: chọn ngày nhận thực tế tối đa vài ngày trước (khớp giới hạn trong receive_po).
+const RECEIVE_BACKDATE_DAYS = 7
+function earliestReceiveDate() {
+  const d = new Date(`${todayVN()}T00:00:00`)
+  d.setDate(d.getDate() - RECEIVE_BACKDATE_DAYS)
+  return d.toLocaleDateString('en-CA')
+}
+
 // Màn hình chính của kho: quét QR (đầu đọc mã vạch gõ vào ô) hoặc tra cứu khi NCC quên QR.
 export function ReceiveHome() {
   const [scan, setScan] = useState('')
@@ -94,7 +102,7 @@ export function ReceiveHome() {
           />
         </label>
         <label>
-          Ngày giao
+          Ngày giao dự kiến
           <DateInput value={date} onChange={setDate} />
         </label>
         <label>
@@ -123,7 +131,7 @@ export function ReceiveHome() {
           <tr>
             <th>Mã PO</th>
             <th>Nhà cung cấp</th>
-            <th>Ngày giao</th>
+            <th>Giao dự kiến</th>
             <th>Trạng thái</th>
           </tr>
         </thead>
@@ -181,6 +189,7 @@ export default function Receive({ token, profile }: { token: string; profile: Pr
   const [entries, setEntries] = useState<Record<number, Entry>>({})
   const [note, setNote] = useState('')
   const [invoiceNo, setInvoiceNo] = useState('')
+  const [receivedDate, setReceivedDate] = useState(todayVN())
   const [requestId, setRequestId] = useState(() => crypto.randomUUID())
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -291,6 +300,7 @@ export default function Receive({ token, profile }: { token: string; profile: Pr
       p_lines: pending,
       p_note: note,
       p_invoice_no: invoiceNo,
+      p_received_date: receivedDate,
       p_client_request_id: requestId,
     })
     setBusy(false)
@@ -341,7 +351,7 @@ export default function Receive({ token, profile }: { token: string; profile: Pr
           {diff ? `Có ${diff} dòng chênh lệch so với PO. Kiểm tra lại trước khi lưu.` : 'Tất cả các dòng nhận đủ theo PO.'}
         </div>
         <p className="muted" style={{ margin: '0 0 8px' }}>
-          Số hóa đơn: {invoiceNo.trim() === '' ? 'không có' : <b>{invoiceNo.trim()}</b>}
+          Ngày nhận hàng: <b>{fmtDate(receivedDate)}</b>  ·  Số hóa đơn: {invoiceNo.trim() === '' ? 'không có' : <b>{invoiceNo.trim()}</b>}
         </p>
         <table className="table receive-table">
           <thead>
@@ -419,7 +429,7 @@ export default function Receive({ token, profile }: { token: string; profile: Pr
             <div className="v">{po.supplier_name}</div>
           </div>
           <div>
-            <div className="k">Ngày giao hàng</div>
+            <div className="k">Ngày giao dự kiến</div>
             <div className="v">{fmtDate(po.expected_date)}</div>
           </div>
           {po.note && (
@@ -515,7 +525,11 @@ export default function Receive({ token, profile }: { token: string; profile: Pr
       {receivable && (
         <>
           <div className="card">
-            <div className="grid2">
+            <div className="grid3">
+              <label>
+                Ngày nhận hàng
+                <DateInput value={receivedDate} min={earliestReceiveDate()} max={todayVN()} onChange={setReceivedDate} required />
+              </label>
               <label>
                 Số hóa đơn (không bắt buộc)
                 <input value={invoiceNo} onChange={(e) => setInvoiceNo(e.target.value)} placeholder="Nếu NCC giao kèm hóa đơn" />
@@ -525,6 +539,9 @@ export default function Receive({ token, profile }: { token: string; profile: Pr
                 <input value={note} onChange={(e) => setNote(e.target.value)} />
               </label>
             </div>
+            <p className="muted" style={{ margin: '8px 0 0' }}>
+              Mặc định là hôm nay. Nếu hàng đã giao trước đó, chọn đúng ngày giao (tối đa {RECEIVE_BACKDATE_DAYS} ngày trước).
+            </p>
           </div>
           {po.status === 'partially_received' && (
             <div className="card">

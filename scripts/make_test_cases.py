@@ -184,6 +184,20 @@ PHASES = [
              "Các dòng Cà rốt, Khoai tây, Gạo thơm, Đường cát, Bột chiên giòn, Nước tương, Muối tinh, Tiêu xay đều hiện 'Đã lên PO ...' trạng thái Hoàn tất kèm số đã nhận (ví dụ Cà rốt 30/30)."),
         ],
     ),
+    (
+        "MS", "6. Kho xuất file nhập MISA", GREEN,
+        [
+            ("MS-01", "Kho 1", "Máy tính", "Xem danh sách PO có thể xuất MISA",
+             "1. Đăng nhập Kho 1, menu Xuất MISA.\n2. Để Từ ngày nhận và Đến ngày nhận là hôm nay (hoặc khoảng ngày chứa các ngày đã nhận hàng ở giai đoạn NH).\n3. Bấm Xem danh sách PO.",
+             "Hiện 4 PO đã Hoàn tất: PO Chú Ba (Thành tiền 2.320.000, Tiền thuế 122.600), PO Anh Khôi từ đề xuất (870.000, 0), PO Cô Lan từ đề xuất (1.094.000, 87.520), PO Anh Khôi tạo thường (576.000, 0). PO Cô Lan tạo thường (chưa nhận) không có trong danh sách. PO Cô Lan từ đề xuất có nhãn 'Thiếu 1 mã' (mặt hàng Tiêu xay hạt lớn chưa có mã)."),
+            ("MS-02", "Kho 1", "Máy tính", "Tải file .xlsx và kiểm tra nội dung",
+             "1. Để nguyên tick cả 4 PO, bấm Tải file .xlsx (4 PO).\n2. Mở file bằng Excel.\n3. Kiểm tra các cột: Số phiếu nhập (F), Nhận kèm hóa đơn (C), Đơn giá (AJ), Số lượng (AI), Thành tiền (AK), % thuế (AN), Tiền thuế GTGT (AP), Số hóa đơn và Ngày hóa đơn (J, K).",
+             "File có 10 dòng dữ liệu (từ dòng 9), mỗi mặt hàng một dòng. Cột F = mã PO. Cột C luôn ghi 'Nhận kèm hóa đơn'. Đơn giá là giá đã nhập trên PO (ví dụ Gạo thơm 420.000). Thành tiền = số lượng x đơn giá (Gạo thơm 5 x 420.000 = 2.100.000; Nước tương 12 x 28.000 = 336.000, số lượng 12 gộp 2 lần nhận 8 và 4). Tiền thuế = thành tiền x % thuế (Gạo 5% = 105.000, Đường 8% = 17.600, rau củ 0% = 0). Cột J, K để trống. Ngày hạch toán và ngày chứng từ là ngày nhận (dd/mm/yyyy). Ô Mã hàng của Tiêu xay hạt lớn ghi 'pending' nền vàng."),
+            ("MS-03", "Kho 1", "Máy tính", "Bỏ chọn một PO rồi tải",
+             "1. Ở danh sách, bỏ tick PO Chú Ba.\n2. Quan sát nút tải, bấm Tải file .xlsx.",
+             "Nút ghi '(3 PO)'. File chỉ còn 8 dòng dữ liệu, không có các dòng của PO Chú Ba."),
+        ],
+    ),
 ]
 
 wb = Workbook()
@@ -200,8 +214,8 @@ ws.column_dimensions["E"].width = 38
 ws["B2"] = "Kịch bản test hệ thống PO và nhập kho (PBG CATERING)"
 ws["B2"].font = font(size=20, bold=True, color=NAVY)
 lines = [
-    ("Mục đích", "Kiểm tra các nghiệp vụ chính chạy đúng khi làm theo hướng dẫn: tạo tài khoản, nhập danh mục, kho đề xuất mua, thu mua tạo PO, nhận hàng."),
-    ("Cách làm", "Làm lần lượt theo thứ tự trong sheet Kịch bản (AC, MD, DX, TD, PO, NH). Các case sau dùng dữ liệu và tài khoản của case trước, nên không nhảy cóc."),
+    ("Mục đích", "Kiểm tra các nghiệp vụ chính chạy đúng khi làm theo hướng dẫn: tạo tài khoản, nhập danh mục, kho đề xuất mua, thu mua tạo PO, nhận hàng, kho xuất file MISA."),
+    ("Cách làm", "Làm lần lượt theo thứ tự trong sheet Kịch bản (AC, MD, DX, TD, PO, NH, MS). Các case sau dùng dữ liệu và tài khoản của case trước, nên không nhảy cóc."),
     ("Dữ liệu", "Nhập đúng như sheet Dữ liệu mẫu (tên, mã, số lượng, giá, thuế) để kết quả khớp cột Kết quả mong đợi."),
     ("Điền kết quả", "Với mỗi case, điền Kết quả thực tế (mô tả ngắn thứ bạn thấy), rồi chọn Đạt hoặc Không đạt ở cột Đạt / Không đạt. Cột này tự tô màu."),
     ("Khi không đạt", "Dừng ở case đó, chụp màn hình, ghi vào sheet Lỗi phát hiện, rồi báo người phụ trách trước khi làm tiếp (vì các case sau có thể phụ thuộc)."),

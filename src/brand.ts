@@ -7,8 +7,8 @@ export const BRAND = {
   // In trên ảnh / PDF phiếu giao nhận gửi nhà cung cấp. Để trống thì phiếu in dòng chấm hờ; điền vào đây là tự thay.
   company: {
     name: 'PBG CATERING',
-    address: '',
-    phone: '',
-    taxCode: '',
+    address: 'Số 90A, khu phố 7, Phường Tam Hiệp, Thành Phố Đồng Nai, Việt Nam',
+    phone: '0251 655 7777',
+    taxCode: '3602248652',
   },
 }

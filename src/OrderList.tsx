@@ -173,7 +173,7 @@ export default function OrderList({ canCreate, defaultFilter = 'open' }: { canCr
           <tr>
             <th>Mã PO</th>
             <th>Nhà cung cấp</th>
-            <th>Ngày giao</th>
+            <th>Giao dự kiến</th>
             <th>Trạng thái</th>
             <th>Cảnh báo</th>
           </tr>

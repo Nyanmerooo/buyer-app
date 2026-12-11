@@ -232,9 +232,9 @@ text(s, 0.9, 5.45, 11.5, 1.2, ["Dành cho Kho, Thu mua và Admin", "Có chỗ tr
 # ---------------------------------------------------------------- 2. Tổng quan
 s = base("Chung", "Hệ thống dùng để làm gì và ai làm gì")
 cards = [
-    ("Kho", GREEN, ["Quét QR trên PO để nhận hàng", "Nhập số lượng thực nhận, hàng lỗi", "Ghi danh sách hàng cần mua (đề xuất mua)"]),
+    ("Kho", GREEN, ["Quét QR trên PO để nhận hàng", "Nhập số lượng thực nhận, hàng lỗi", "Ghi danh sách hàng cần mua (đề xuất mua)", "Xuất file nhập MISA"]),
     ("Thu mua", BLUE, ["Tạo, sửa, hủy PO và gửi cho nhà cung cấp", "Gom hàng kho đề xuất theo nhà cung cấp", "Quản lý danh mục nhà cung cấp, mặt hàng"]),
-    ("Admin", AMBER, ["Xem báo cáo PO thiếu, quá hạn", "Xuất file nhập MISA", "Quản lý người dùng và cài đặt"]),
+    ("Admin", AMBER, ["Xem báo cáo PO thiếu, quá hạn", "Xuất dữ liệu CSV (cũng xuất được file MISA)", "Quản lý người dùng và cài đặt"]),
 ]
 for i, (name, color, items) in enumerate(cards):
     x = 0.55 + i * 4.15
@@ -253,7 +253,7 @@ flow_slide(
         ("Gửi PO + QR cho nhà cung cấp", "Thu mua", BLUE),
         ("Quét QR nhận hàng", "Kho", GREEN),
         ("Theo dõi thiếu, quá hạn", "Thu mua, Admin", AMBER),
-        ("Xuất file MISA", "Admin", AMBER),
+        ("Xuất file MISA", "Kho", GREEN),
     ],
     foot=[
         {"t": "Kho đề xuất không cần chọn nhà cung cấp. Thu mua dựa vào đó tạo PO theo từng nhà cung cấp.", "size": 15},
@@ -276,7 +276,7 @@ steps_slide(
 )
 
 # ================================================================ KHO
-section("Kho", "Dành cho Kho", "Nhận hàng và đề xuất mua")
+section("Kho", "Dành cho Kho", "Nhận hàng, đề xuất mua và xuất file MISA")
 
 steps_slide(
     "Kho", "Nhận hàng, bước 1: mở đúng PO",
@@ -349,6 +349,35 @@ steps_slide(
     note="Dòng của PO đã nhận xong được ẩn mặc định. Bỏ tick Ẩn các dòng PO đã nhận xong để xem lại.",
 )
 
+steps_slide(
+    "Kho", "Xuất file nhập MISA",
+    [
+        ("Mở menu Xuất MISA", "Chọn khoảng Từ ngày nhận, Đến ngày nhận (theo ngày của lần nhận cuối của PO)."),
+        ("Bấm Xem danh sách PO", "Chỉ PO Hoàn tất hoặc Đóng thiếu. Bỏ tick PO không xuất."),
+        ("Kiểm tra cột Thiếu mã", "Nhà cung cấp hoặc mặt hàng chưa có mã sẽ ghi chữ pending trong file."),
+        ("Bấm Tải file .xlsx", "Điền lại các ô pending nếu cần rồi nhập vào MISA."),
+    ],
+    "Màn hình Xuất MISA",
+    note="Mỗi PO là một phiếu nhập, mỗi mặt hàng một dòng, số lượng là tổng số đạt của các lần nhận.",
+)
+
+table_slide(
+    "Kho", "Cách file MISA tính tiền",
+    ["Cột MISA", "Nội dung"],
+    [
+        ["C  Nhận kèm hóa đơn", "Luôn ghi Nhận kèm hóa đơn"],
+        ["AJ  Đơn giá", "Đơn giá thu mua nhập trên PO"],
+        ["AI  Số lượng", "Tổng số đạt của các lần nhận"],
+        ["AK  Thành tiền", "Đơn giá x số lượng, không liên quan thuế"],
+        ["AN  % thuế GTGT", "% thuế thu mua chọn ở từng dòng PO (PO cũ chưa có thì 10%)"],
+        ["AP  Tiền thuế GTGT", "Thành tiền x % thuế"],
+        ["AF  TK kho", "152"],
+        ["J, K  Số hóa đơn, Ngày hóa đơn", "Để trống"],
+    ],
+    [4.4, 7.8],
+    size=15,
+)
+
 # ================================================================ THU MUA
 section("Thu mua", "Dành cho Thu mua", "Danh mục, tạo PO, xử lý đề xuất của kho")
 
@@ -413,7 +442,7 @@ steps_slide(
 )
 
 # ================================================================ ADMIN
-section("Admin", "Dành cho Admin", "Theo dõi, xuất MISA, quản lý người dùng")
+section("Admin", "Dành cho Admin", "Theo dõi PO, quản lý người dùng")
 
 steps_slide(
     "Admin", "Theo dõi PO và xử lý",
@@ -425,35 +454,6 @@ steps_slide(
         ("Duyệt PO (khi bật công tắc duyệt)", "Duyệt hoặc từ chối (từ chối phải ghi lý do)."),
     ],
     "Danh sách PO với các thẻ thống kê",
-)
-
-steps_slide(
-    "Admin", "Xuất file nhập MISA",
-    [
-        ("Mở Xuất dữ liệu, khối Xuất file nhập MISA", "Chọn khoảng Từ ngày nhận, Đến ngày nhận (theo lần nhận cuối của PO)."),
-        ("Bấm Xem danh sách PO", "Chỉ PO Hoàn tất hoặc Đóng thiếu. Bỏ tick PO không xuất."),
-        ("Kiểm tra cột Thiếu mã", "Nhà cung cấp hoặc mặt hàng chưa có mã sẽ ghi chữ pending trong file."),
-        ("Bấm Tải file .xlsx", "Điền lại các ô pending nếu cần rồi nhập vào MISA."),
-    ],
-    "Màn hình Xuất file MISA",
-    note="Mỗi PO là một phiếu nhập, mỗi mặt hàng một dòng, số lượng là tổng số đạt của các lần nhận.",
-)
-
-table_slide(
-    "Admin", "Cách file MISA tính tiền",
-    ["Cột MISA", "Nội dung"],
-    [
-        ["C  Nhận kèm hóa đơn", "Luôn ghi Nhận kèm hóa đơn"],
-        ["AJ  Đơn giá", "Đơn giá thu mua nhập trên PO"],
-        ["AI  Số lượng", "Tổng số đạt của các lần nhận"],
-        ["AK  Thành tiền", "Đơn giá x số lượng, không liên quan thuế"],
-        ["AN  % thuế GTGT", "% thuế thu mua chọn ở từng dòng PO (PO cũ chưa có thì 10%)"],
-        ["AP  Tiền thuế GTGT", "Thành tiền x % thuế"],
-        ["AF  TK kho", "152"],
-        ["J, K  Số hóa đơn, Ngày hóa đơn", "Để trống"],
-    ],
-    [4.4, 7.8],
-    size=15,
 )
 
 steps_slide(

@@ -67,6 +67,8 @@ export const canCreatePo = (role: Role | null) => role === 'purchaser'
 const numberFmt = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 3 })
 export const fmtNum = (n: number) => numberFmt.format(n)
 export const fmtMoney = (n: number) => numberFmt.format(Math.round(n)) + ' đ'
+const priceFmt = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 3 })
+export const fmtPrice = (n: number) => priceFmt.format(n) + ' đ'
 export const fmtDate = (d: string) => new Date(d.length === 10 ? d + 'T00:00:00' : d).toLocaleDateString('vi-VN')
 export const fmtDateTime = (d: string) => new Date(d).toLocaleString('vi-VN')
 
