@@ -53,7 +53,7 @@ export default function MisaExport() {
         Mỗi PO đã hoàn tất hoặc đóng thiếu là một phiếu nhập, mỗi mặt hàng một dòng, số lượng là tổng SL đạt của các lần nhận. Lọc theo ngày của lần nhận cuối cùng.
       </div>
       <div className="banner warn" style={{ margin: 0 }}>
-        Thành tiền = đơn giá × số lượng (không tính thuế). Tiền thuế GTGT = thành tiền × % thuế nhập lúc lên PO (dòng PO cũ chưa có thuế dùng {MISA_CONFIG.vatRate}%). Cột "Nhận kèm hóa đơn" mặc định "{MISA_CONFIG.receiveInvoice}", số phiếu nhập lấy mã PO, TK kho mặc định {MISA_CONFIG.stockAccount}. Mã chưa có ghi
+        Thành tiền = đơn giá × số lượng (không tính thuế). Tiền thuế GTGT = thành tiền × % thuế nhập lúc lên PO (dòng PO cũ chưa có thuế dùng {MISA_CONFIG.vatRate}%). Cột "Nhận kèm hóa đơn" mặc định "{MISA_CONFIG.receiveInvoice}", số phiếu nhập và số hóa đơn lấy mã PO, ngày hóa đơn = ngày hạch toán, mã kho {MISA_CONFIG.warehouse}, mã công trình {MISA_CONFIG.project}, TK kho mặc định {MISA_CONFIG.stockAccount}. Mã chưa có ghi
         chữ <b>{PENDING}</b>.
       </div>
       <div className="grid3">

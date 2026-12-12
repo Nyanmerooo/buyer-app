@@ -110,5 +110,6 @@ export const COL = {
   vatAmount: 41, // AP
   vatAccount: 42, // AQ
   purchaseGroup: 44, // AS
+  project: 49, // AX
   unreasonable: 57, // BF
 }

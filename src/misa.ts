@@ -10,7 +10,8 @@ export const MISA_CONFIG = {
   payment: 'Chưa thanh toán',
   receiveInvoice: 'Nhận kèm hóa đơn',
   employee: 'NV001', // tạm cố định
-  warehouse: 'KHO GIA VI',
+  warehouse: 'KHO GIA VI PBG',
+  project: 'BA_PHU BINH GIA',
   stockAccount: '152', // chờ xác nhận với khách
   debtAccount: '331',
   vatRate: 10, // chỉ dùng cho dòng PO cũ chưa có thuế
@@ -95,6 +96,8 @@ export function buildMisaRows(pos: MisaPo[]): (string | number)[][] {
       row[COL.postingDate] = date
       row[COL.voucherDate] = date
       row[COL.voucherNo] = po.code
+      row[COL.invoiceNo] = po.code
+      row[COL.invoiceDate] = date
       row[COL.supplierCode] = po.supplier?.code || PENDING
       row[COL.supplierName] = name
       row[COL.address] = po.supplier?.address ?? ''
@@ -114,6 +117,7 @@ export function buildMisaRows(pos: MisaPo[]): (string | number)[][] {
       row[COL.vatAmount] = vatAmount
       row[COL.vatAccount] = c.vatAccount
       row[COL.purchaseGroup] = c.purchaseGroup
+      row[COL.project] = c.project
       row[COL.unreasonable] = c.unreasonable
       rows.push(row)
     }
